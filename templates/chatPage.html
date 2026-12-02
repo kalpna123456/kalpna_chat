@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHAT PART</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+        .wa-wrapper {
+            width: 100%;
+            height: 100vh;
+            background-color: #d1d7db;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .wa-container {
+            width: 100%;
+            max-width: 420px;
+            height: 600px;
+            background-color: #efeae2;
+            border-radius: 15px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .wa-header {
+            background-color: #008069;
+            color: white;
+            padding: 12px 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .wa-back-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            padding-right: 4px;
+        }
+        .wa-avatar img {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: white;
+        }
+        .wa-user-info h3 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .wa-user-info p {
+            margin: 2px 0 0;
+            font-size: 12px;
+            color: #d9fdd3;
+        }
+        .wa-chat-body {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background-color: #efeae2;
+            scrollbar-width: none;
+        }
+        .wa-chat-body::-webkit-scrollbar {
+            display: none;
+        }
+        .wa-msg {
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 14px;
+            max-width: 75%;
+            word-wrap: break-word;
+            box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);
+            display: flex;
+            flex-direction: column;
+        }
+        .other-msg {
+            background-color: #ffffff;
+            align-self: flex-start;
+            border-top-left-radius: 0;
+        }
+        .my-msg {
+            background-color: #d9fdd3;
+            align-self: flex-end;
+            border-top-right-radius: 0;
+        }
+        .msg-time {
+            font-size: 10px;
+            color: #667781;
+            align-self: flex-end;
+            margin-top: 3px;
+        }
+        .blue-ticks {
+            color: #53bdeb;
+            font-weight: bold;
+            margin-left: 3px;
+        }
+        .wa-footer {
+            background-color: #f0f2f5;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .wa-input-box {
+            flex: 1;
+        }
+        .wa-input-box input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 11px 16px;
+            border-radius: 25px;
+            border: none;
+            background-color: #ffffff;
+            font-size: 14px;
+            outline: none;
+        }
+        .wa-send-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background-color: #00a884;
+            color: white;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .msg-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            align-self: flex-end;
+            max-width: 85%;
+        }
+        .menu-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .dots {
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 18px;
+            color: #555;
+            user-select: none;
+        }
+        .delete-btn {
+            display: none;
+            margin-right: 5px;
+            padding: 4px 8px;
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .delete-btn.show {
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+<section class="wa-wrapper" id="chatScreen">
+    <div class="wa-container">
+        
+        <div class="wa-header">
+            <button class="wa-back-btn" id="backBtn">←</button>
+            <div class="wa-avatar">
+                <img src="https://flaticon.com" alt="Friend">
+            </div>
+            <div class="wa-user-info">
+                <h3 id="headerFriendName">Best Friend</h3>
+                <p id="headerFriendEmail">online</p>
+            </div>
+        </div>
+
+        <div class="wa-chat-body" id="sec-main"></div>
+
+        <div class="wa-footer">
+            <div class="wa-input-box">
+                <input type="text" id="msgInput" placeholder="Message">
+            </div>
+            <button class="wa-send-btn" id="sendBtn">➤</button>
+        </div>
+
+    </div>
+</section>
+
+<script>
+    // 1. Apna aur Dost ka Name/Email localStorage se nikalna
+    let myEmail = (localStorage.getItem("myEmail") || "").trim().toLowerCase();
+    let savedFriendName = localStorage.getItem("friendName");
+    let savedFriendEmail = (localStorage.getItem("friendEmail") || "").trim().toLowerCase();
+
+    if (savedFriendName) document.getElementById('headerFriendName').innerText = savedFriendName;
+    if (savedFriendEmail) document.getElementById('headerFriendEmail').innerText = savedFriendEmail;
+
+    // 2. Back button se wapas /nextPage par jana
+    document.getElementById('backBtn').addEventListener('click', function () {
+        window.location.href = "/nextPage";
+    });
+
+    let one = document.getElementById('msgInput');
+    let two = document.getElementById('sendBtn');
+    let three = document.getElementById('sec-main');
+    let lastCount = -1;
+
+    function showBtn(dot) {
+        let btn = dot.previousElementSibling;
+        btn.classList.toggle("show");
+    }
+
+    function delet(btn) {
+        btn.closest(".msg-row").remove();
+    }
+
+    // 3. Message Send karna (Vercel ke liye Fetch API)
+    async function sendMessage() {
+        let input = one.value.trim();
+        if (!input) return;
+
+        let now = new Date();
+        let time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        one.value = "";
+
+        await fetch("/send", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                sender: myEmail,
+                receiver: savedFriendEmail,
+                message: input,
+                time: time
+            })
+        });
+
+        loadMessages();
+    }
+
+    // 4. Har 2 second mein naye messages load karna
+    async function loadMessages() {
+        if (!myEmail || !savedFriendEmail) return;
+        try {
+            let res = await fetch(`/messages?user1=${encodeURIComponent(myEmail)}&user2=${encodeURIComponent(savedFriendEmail)}`);
+            let data = await res.json();
+
+            if (data.messages.length !== lastCount) {
+                lastCount = data.messages.length;
+                three.innerHTML = "";
+
+                data.messages.forEach(m => {
+                    if (m.sender === myEmail) {
+                        three.innerHTML += `
+                            <div class="msg-row">
+                                <div class="menu-box">
+                                    <button class="delete-btn" onclick="delet(this)">Delete</button>
+                                    <span class="dots" onclick="showBtn(this)">⋮</span>
+                                </div>
+                                <div class="wa-msg my-msg">
+                                    <div>${m.message}</div>
+                                    <div class="msg-time">${m.time} <span class="blue-ticks">✔✔</span></div>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        three.innerHTML += `
+                            <div class="wa-msg other-msg">
+                                <span>${m.message}</span>
+                                <small class="msg-time">${m.time}</small>
+                            </div>
+                        `;
+                    }
+                });
+
+                three.scrollTop = three.scrollHeight;
+            }
+        } catch (err) {
+            console.log(err);
+        }
+    }
+
+    two.addEventListener('click', sendMessage);
+    one.addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') sendMessage();
+    });
+
+    // Page khultay hi messages load honge aur har 2 second mein check honge
+    loadMessages();
+    setInterval(loadMessages, 2000);
+</script>
+</body>
+</html>
